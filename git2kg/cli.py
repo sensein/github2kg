@@ -35,6 +35,8 @@ def _overrides(a) -> dict:
         o.setdefault("activity", {})["enabled"] = False
     if getattr(a, "no_ols", False):
         o.setdefault("mapping", {})["ols"] = False
+    if getattr(a, "keep_snapshots", False):
+        o.setdefault("store", {})["keep_snapshots"] = True
     if getattr(a, "prefilter", None) is not None:
         o.setdefault("classify", {})["prefilter_min_score"] = a.prefilter
     if getattr(a, "keep_all", False):
@@ -73,6 +75,9 @@ def main(argv=None) -> int:
     common.add_argument("--base-url", dest="base_url")
     common.add_argument("--no-activity", action="store_true", help="skip the activity check")
     common.add_argument("--no-ols", action="store_true", help="skip OLS concept mapping")
+    common.add_argument("--keep-snapshots", action="store_true", dest="keep_snapshots",
+                        help="keep the snapshot text each repository was read from, so `reread` can read it "
+                             "again later without harvesting (store.keep_snapshots)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("scan", parents=[common], help="discover repositories and add the neuroscience ones")

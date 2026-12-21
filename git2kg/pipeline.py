@@ -17,7 +17,7 @@ from git2kg.github import GitHub, GitHubError, now_iso
 from git2kg.llm import HostModeRequired, LLMError, get_provider, read_with_retries
 from git2kg.llm.reading import PROMPT_VERSION, READING_SCHEMA, SYSTEM_PROMPT, USER_TEMPLATE
 from git2kg.snapshot import RepoSnapshot, harvest
-from git2kg.store import Store
+from git2kg.store import Store, atomic_write
 from git2kg.vendor import resource_activity as ra
 
 
@@ -106,6 +106,12 @@ class Pipeline:
 
         s = harvest(self.gh, full_name, self.cfg, ref=head)
         self.store.save_snapshot(s)
+        # Whether this harvest keeps its snapshot sticks to the repository, so a later `ingest`
+        # (host mode) keeps it too without --keep-snapshots. Harvesting the same commit again
+        # (e.g. `prepare` run again without the option) does not undo it; a new commit does.
+        st = self.store.repo_state(full_name)
+        keep = bool(self.cfg["store"].get("keep_snapshots")) or st.get("keep_snapshot_sha") == s.head_sha
+        st.update(keep_snapshot=keep, keep_snapshot_sha=s.head_sha if keep else None)
         heur = heuristic_classification(s.source_text)
         out.update(head_sha=s.head_sha, keyword_score=heur["keyword_score"])
         if not explicit and heur["keyword_score"] < int(self.cfg["classify"]["prefilter_min_score"]):
@@ -136,15 +142,30 @@ class Pipeline:
 
     def reread(self, full_name: str, sha: Optional[str] = None) -> dict:
         """Read the stored snapshot again (another model, a new prompt) without harvesting."""
+        if self.provider.name == "host":
+            # host mode has no reader to call here: the record would fall back to keyword
+            # heuristics and overwrite the agent's reading in the graph
+            raise SystemExit("reread needs an LLM provider: pass --provider ollama, openai or anthropic "
+                             "(or none for keyword heuristics). To read the repository yourself again, "
+                             f"`git2kg prepare {full_name}` harvests it and writes a new bundle.")
         st = self.store.known(full_name) or {}
+        pending = st.get("pending_sha") if st.get("status") == "pending_host" else None
+        if pending and (sha or st.get("head_sha") or pending) != pending:
+            raise SystemExit(f"{full_name} has commit {pending[:12]} waiting for a host reading "
+                             f"(see `git2kg pending`): rereading the older commit would discard it. "
+                             f"Write that reading and run `git2kg ingest {full_name}`, or run "
+                             f"`git2kg add {full_name} --force --provider <provider>` to harvest and read "
+                             f"the latest commit instead.")
         sha = sha or st.get("head_sha") or st.get("pending_sha")
         if not sha:
             snaps = sorted((self.store.root / "snapshots" / full_name.lower().replace("/", "__")).glob("*/snapshot.json"),
                            key=lambda p: p.stat().st_mtime)
             sha = snaps[-1].parent.name if snaps else None
         if not sha or not (self.store.snapshot_dir(full_name, sha) / "snapshot.json").exists():
-            raise SystemExit(f"no stored snapshot of {full_name} (store.keep_snapshots is false): "
-                             f"use `git2kg add {full_name} --force` to harvest and read it again")
+            raise SystemExit(f"no stored snapshot of {full_name}: snapshots are kept only with --keep-snapshots "
+                             f"(store.keep_snapshots = true) when the repository is harvested. Use "
+                             f"`git2kg add {full_name} --force --keep-snapshots` to harvest and read it again "
+                             f"and keep the snapshot for later rereads")
         s = self.store.load_snapshot(full_name, sha)
         heur = heuristic_classification(s.source_text)
         out = {"repo": s.full_name, "head_sha": sha, "keyword_score": heur["keyword_score"], "reread": True}
@@ -155,7 +176,9 @@ class Pipeline:
         except LLMError as e:
             out.update(status="error", error=f"LLM: {e}")
             return self._done(s.full_name, out)
-        return self.finish(s, reading, meta, heur, True, out)
+        # a reread keeps the snapshot it read, so it can be read again, and the graph records
+        # it as stored, whatever store.keep_snapshots says for new harvests
+        return self.finish(s, reading, meta, heur, True, out, keep_snapshot=True)
 
     def read(self, s: RepoSnapshot) -> tuple[dict, dict]:
         user = USER_TEMPLATE.format(sha=s.head_sha, text=s.source_text)
@@ -167,8 +190,9 @@ class Pipeline:
         return record_mod.coerce_reading(reading), meta
 
     def finish(self, s: RepoSnapshot, reading: Optional[dict], meta: Optional[dict], heur: dict,
-               explicit: bool, out: dict) -> dict:
+               explicit: bool, out: dict, keep_snapshot: Optional[bool] = None) -> dict:
         full_name = s.full_name
+        keep = self._keeps(s) if keep_snapshot is None else keep_snapshot
         g = record_mod.Grounder(s.source_text)
         if reading:
             domain = {k: reading[k] for k in ("is_neuroscience", "primary_domain", "secondary_domains",
@@ -190,7 +214,7 @@ class Pipeline:
             st.update(status="not_neuroscience", head_sha=s.head_sha, checked_at=now_iso(),
                       domain=domain["primary_domain"], domain_method=domain["method"])
             out["status"] = "not_neuroscience"
-            self._drop(s)
+            self._drop(s, keep)
             return self._done(full_name, out, touch=False)
 
         rec, grounding = record_mod.build_record(s, reading, meta, domain)
@@ -201,7 +225,8 @@ class Pipeline:
         mappings = {}
         if self.cfg["mapping"].get("ols"):
             mappings = ols.map_record(rec, int(self.cfg["mapping"].get("timeout", 20)))
-        graph = kg.build(self.cfg, s, rec, reading, meta, domain, grounding, mappings)
+        gcfg = {**self.cfg, "store": {**self.cfg["store"], "keep_snapshots": keep}}   # what the graph says about the text
+        graph = kg.build(gcfg, s, rec, reading, meta, domain, grounding, mappings)
         res = kg.resource_iri(self.cfg, full_name, s.name)
 
         prev_record, prev_sha = st.get("record_iri"), st.get("head_sha")
@@ -223,14 +248,30 @@ class Pipeline:
                   datasets_in_code=[h["name"] for h in s.dataset_hits], warnings=s.warnings)
         st.pop("pending_sha", None)
         st.pop("pending_explicit", None)
-        self._drop(s)
+        self._drop(s, keep)
         out.update(status="in_kg", triples=len(graph), removed_by_grounding=len(grounding["removed"]),
                    datasets=len(s.dataset_hits), dependencies=len(s.dependencies),
                    entities=len(grounding["entities"]), superseded=superseded)
         return self._done(full_name, out)
 
-    def _drop(self, s: RepoSnapshot):
-        if not self.cfg["store"].get("keep_snapshots"):
+    def _keeps(self, s: RepoSnapshot) -> bool:
+        """Keep this snapshot: --keep-snapshots now, or when it was harvested."""
+        return bool(self.cfg["store"].get("keep_snapshots")
+                    or (self.store.known(s.full_name) or {}).get("keep_snapshot"))
+
+    def _bundle_sha(self, full_name: str) -> Optional[str]:
+        """The commit the host bundle was prepared for; None when there is no readable ref."""
+        try:
+            return json.loads((self.store.host_dir(full_name) / "snapshot.ref.json").read_text()).get("sha")
+        except (OSError, ValueError, AttributeError):
+            return None
+
+    def _drop(self, s: RepoSnapshot, keep: Optional[bool] = None):
+        """Clean up after a repository is finished: the host bundle always goes, the snapshot
+        unless it is kept. (A bundle for a newer pending commit is protected by `reread`
+        refusing to read an older one.)"""
+        self.store.drop_host_bundle(s.full_name)
+        if not (self._keeps(s) if keep is None else keep):
             self.store.drop_snapshot(s.full_name, s.head_sha)
 
     def _done(self, full_name: str, out: dict, touch: bool = True) -> dict:
@@ -243,11 +284,16 @@ class Pipeline:
     # ---------------------------------------------------------- host mode
     def prepare_host(self, s: RepoSnapshot):
         d = self.store.host_dir(s.full_name)
+        if d.exists() and self._bundle_sha(s.full_name) != s.head_sha:
+            # a reading (and its meta and checks) belongs to the snapshot it was written for;
+            # a missing or unreadable ref counts as another snapshot
+            for name in ("reading.json", "reading.meta.json", "reading.checks.jsonl"):
+                (d / name).unlink(missing_ok=True)
         d.mkdir(parents=True, exist_ok=True)
         (d / "system_prompt.md").write_text(SYSTEM_PROMPT)
         (d / "user_prompt.md").write_text(USER_TEMPLATE.format(sha=s.head_sha, text=s.source_text))
         (d / "reading.schema.json").write_text(json.dumps(READING_SCHEMA, indent=1))
-        (d / "snapshot.ref.json").write_text(json.dumps({"full_name": s.full_name, "sha": s.head_sha}))
+        atomic_write(d / "snapshot.ref.json", json.dumps({"full_name": s.full_name, "sha": s.head_sha}))
         (d / "INSTRUCTIONS.md").write_text(
             "Read system_prompt.md and user_prompt.md. Write reading.json that validates against "
             "reading.schema.json (quotes copied verbatim from the source text). Then run:\n\n"

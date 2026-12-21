@@ -2,6 +2,7 @@
 
 [store]
 dir = "kg_store"
+keep_snapshots = false                     # true (or --keep-snapshots): keep the text each repo was read from, for `git2kg reread`
 
 [kg]
 instance_base = "https://brainkb.org/kb/"   # same base as structsense: shared nodes join

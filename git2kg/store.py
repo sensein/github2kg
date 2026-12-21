@@ -39,7 +39,7 @@ def slug(full_name: str) -> str:
     return full_name.replace("/", "__")
 
 
-def _atomic_write(path: Path, text: str):
+def atomic_write(path: Path, text: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -57,7 +57,7 @@ class Store:
     # ----------------------------------------------------------------- state
     def save_state(self):
         self.state["updated_at"] = now_iso()
-        _atomic_write(self.state_path, json.dumps(self.state, indent=2, sort_keys=True))
+        atomic_write(self.state_path, json.dumps(self.state, indent=2, sort_keys=True))
 
     def repo_state(self, full_name: str) -> dict:
         key = full_name.lower()
@@ -78,14 +78,19 @@ class Store:
         return self.root / "snapshots" / slug(full_name.lower()) / sha
 
     def drop_snapshot(self, full_name: str, sha: str):
-        """Delete the stored snapshot text and the host bundle (store.keep_snapshots = false).
-        The graph keeps the text's sha256 and the commit, which pin exactly what was read."""
+        """Delete the stored snapshot text (when it is not kept). The graph keeps the text's
+        sha256 and the commit, which pin exactly what was read."""
         d = self.snapshot_dir(full_name, sha)
         shutil.rmtree(d, ignore_errors=True)
         try:
             d.parent.rmdir()
         except OSError:
             pass
+
+    def drop_host_bundle(self, full_name: str):
+        """Delete the host-mode bundle (prompts, reading.json and its checks). Done whenever a
+        repository is finished, kept snapshots or not: a reading belongs to one snapshot and
+        must never be picked up again for a later commit."""
         shutil.rmtree(self.host_dir(full_name), ignore_errors=True)
 
     def host_dir(self, full_name: str) -> Path:
@@ -94,8 +99,8 @@ class Store:
     # ------------------------------------------------------------- snapshots
     def save_snapshot(self, s) -> Path:
         d = self.snapshot_dir(s.full_name, s.head_sha)
-        _atomic_write(d / "source.txt", s.source_text)
-        _atomic_write(d / "snapshot.json", json.dumps(s.to_json(), indent=1))
+        atomic_write(d / "source.txt", s.source_text)
+        atomic_write(d / "snapshot.json", json.dumps(s.to_json(), indent=1))
         return d
 
     def load_snapshot(self, full_name: str, sha: str):
@@ -115,13 +120,13 @@ class Store:
             (d / "history").mkdir(exist_ok=True)
             shutil.copy2(cur, d / "history" / f"{prev_sha}.ttl")
             prev_state = self.known(full_name) or {}
-            _atomic_write(d / "history" / f"{prev_sha}.json", json.dumps({
+            atomic_write(d / "history" / f"{prev_sha}.json", json.dumps({
                 "head_sha": prev_sha, "extracted_at": prev_state.get("extracted_at"),
                 "superseded_at": now_iso(), "domain": prev_state.get("domain")}, indent=2))
             superseded = prev_sha
-        _atomic_write(cur, g.serialize(format="turtle"))
+        atomic_write(cur, g.serialize(format="turtle"))
         for name, obj in files.items():
-            _atomic_write(d / name, json.dumps(obj, indent=2, ensure_ascii=False))
+            atomic_write(d / name, json.dumps(obj, indent=2, ensure_ascii=False))
         return superseded
 
     def activity_graph(self, full_name: str) -> Graph:
@@ -132,7 +137,7 @@ class Store:
         return g
 
     def save_activity(self, full_name: str, g: Graph):
-        _atomic_write(self.repo_dir(full_name) / "activity.ttl", g.serialize(format="turtle"))
+        atomic_write(self.repo_dir(full_name) / "activity.ttl", g.serialize(format="turtle"))
 
     def append_observations(self, full_name: str, g: Graph):
         """Add one run's observations to the repository's series.
@@ -148,13 +153,13 @@ class Store:
                 old.remove((o, None, None))
             old += g
             g = old
-        _atomic_write(p, g.serialize(format="turtle"))
+        atomic_write(p, g.serialize(format="turtle"))
 
     def append_runs(self, g: Graph):
         p = self.root / "activity_runs.ttl"
         if p.exists():
             g.parse(p, format="turtle")
-        _atomic_write(p, g.serialize(format="turtle"))
+        atomic_write(p, g.serialize(format="turtle"))
 
     def extraction_graph(self, full_name: str) -> Graph:
         g = Graph()
@@ -220,11 +225,11 @@ class Store:
         from git2kg.kg import add_labels
         add_labels(g)
         out = self.root / "kg.ttl"
-        _atomic_write(out, g.serialize(format="turtle"))
-        _atomic_write(self.root / "kg.trig", ds.serialize(format="trig"))
+        atomic_write(out, g.serialize(format="turtle"))
+        atomic_write(self.root / "kg.trig", ds.serialize(format="trig"))
         return out
 
     def write_report(self, name: str, report: dict) -> Path:
         p = self.root / "runs" / f"{now_iso().replace(':', '').replace('.', '_')}-{name}.json"
-        _atomic_write(p, json.dumps(report, indent=2, default=str))
+        atomic_write(p, json.dumps(report, indent=2, default=str))
         return p

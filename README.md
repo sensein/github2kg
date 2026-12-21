@@ -67,7 +67,7 @@ The store directory (`kg_store/` by default) is plain files you can commit:
 | `kg.ttl` | current snapshot of every repository + all activity checks + all observations |
 | `kg.trig` | the same as named graphs, plus every superseded snapshot, each annotated with commit and time |
 | `repos/<owner>__<repo>/` | `extraction.ttl`, `activity.ttl`, `observations.ttl`, `history/<sha>.ttl`, the record, reading, LLM metadata and grounding report |
-| `snapshots/<owner>__<repo>/<sha>/source.txt` | the exact text the LLM read (its sha256 is in the graph) |
+| `snapshots/<owner>__<repo>/<sha>/source.txt` | the exact text the LLM read (its sha256 is in the graph); kept only with `--keep-snapshots` (`store.keep_snapshots = true`), which `git2kg reread` needs |
 | `runs/*.json` | one report per command |
 
 ### Provenance

@@ -226,7 +226,7 @@ class RepoGraphBuilder:
         self.add(doc, NER.checksum, lit(f"sha256:{s.source_sha256}"))
         self.add(doc, G2K.characterCount, lit(len(s.source_text), XSD.integer))
         if self.cfg["store"].get("keep_snapshots"):
-            self.add(doc, G2K.storedAt, lit(f"snapshots/{s.full_name.replace('/', '__')}/{s.head_sha}/source.txt"))
+            self.add(doc, G2K.storedAt, lit(f"snapshots/{s.full_name.lower().replace('/', '__')}/{s.head_sha}/source.txt"))
         else:
             self.add(doc, RDFS.comment, lit("snapshot text not retained on disk (store.keep_snapshots = false); "
                                             "the sha256 checksum and the commit pin exactly what was read"))
