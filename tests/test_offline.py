@@ -8,9 +8,9 @@ import pytest
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF
 
-from git2kg import code_scan, config, deps, kg, record
-from git2kg.domains import heuristic_classification
-from git2kg.snapshot import RepoSnapshot, compose_source_text
+from github2kg import code_scan, config, deps, kg, record
+from github2kg.domains import heuristic_classification
+from github2kg.snapshot import RepoSnapshot, compose_source_text
 
 BKR = "https://brainkb.org/resource/"
 NER = "https://brainkb.org/ner/"
@@ -151,8 +151,8 @@ def test_reobserved_weeks_stay_valid(tmp_path):
     observation with one result time (the latest run's value), and the merged series
     passes the SHACL gate."""
     pytest.importorskip("pyshacl")
-    from git2kg import validate
-    from git2kg.store import Store
+    from github2kg import validate
+    from github2kg.store import Store
     SOSA = "http://www.w3.org/ns/sosa/"
     cfg, s, *_ = build()
     head = {"sha": "a" * 40, "commit": {"committer": {"date": "2026-11-01T10:00:00Z"}}}
@@ -182,8 +182,8 @@ def test_run_without_weekly_stats_keeps_stored_weeks(tmp_path):
     """GitHub often answers the weekly stats endpoint with nothing: such a run adds its
     per-run observations and leaves the weeks already stored untouched."""
     pytest.importorskip("pyshacl")
-    from git2kg import validate
-    from git2kg.store import Store
+    from github2kg import validate
+    from github2kg.store import Store
     SOSA = "http://www.w3.org/ns/sosa/"
     cfg, s, *_ = build()
     head = {"sha": "a" * 40, "commit": {"committer": {"date": "2026-11-01T10:00:00Z"}}}
@@ -208,7 +208,7 @@ def test_run_without_weekly_stats_keeps_stored_weeks(tmp_path):
 
 def test_shacl_gate(tmp_path):
     pytest.importorskip("pyshacl")
-    from git2kg import validate
+    from github2kg import validate
     _, _, _, _, g, _ = build()
     g += kg.domain_scheme()
     p = tmp_path / "kg.ttl"
@@ -232,7 +232,7 @@ def test_no_llm_path_is_valid(tmp_path):
     g = kg.build(cfg, s, rec, None, None, domain, grounding, {})
     assert heur["is_neuroscience"] and "spike_sorting" in heur["neuroscience_subdomains"]
     pytest.importorskip("pyshacl")
-    from git2kg import validate
+    from github2kg import validate
     g += kg.domain_scheme()
     p = tmp_path / "kg.ttl"
     p.write_text(g.serialize(format="turtle"))
@@ -249,8 +249,8 @@ def _reread_cfg(tmp_path, keep):
 def test_reread_uses_a_kept_snapshot_without_harvesting(tmp_path, monkeypatch):
     """With keep_snapshots, a stored snapshot is read again offline (no GitHub call)
     and the repository lands in the graph; the snapshot is kept for the next reread."""
-    from git2kg.github import GitHub
-    from git2kg.pipeline import Pipeline
+    from github2kg.github import GitHub
+    from github2kg.pipeline import Pipeline
 
     def no_network(*a, **k):
         raise AssertionError("reread must not call GitHub")
@@ -270,7 +270,7 @@ def test_reread_uses_a_kept_snapshot_without_harvesting(tmp_path, monkeypatch):
 def test_reread_keeps_the_snapshot_for_the_next_reread(tmp_path, keep_flag):
     """A snapshot that exists was kept on purpose: rereading it without --keep-snapshots
     must not delete it, and the graph must record it as stored, not as discarded."""
-    from git2kg.pipeline import Pipeline
+    from github2kg.pipeline import Pipeline
     _, s = snapshot()
     Pipeline(_reread_cfg(tmp_path, True)).store.save_snapshot(s)
     p = Pipeline(_reread_cfg(tmp_path, keep_flag))
@@ -284,7 +284,7 @@ def test_reread_keeps_the_snapshot_for_the_next_reread(tmp_path, keep_flag):
 
 
 def test_reread_without_a_kept_snapshot_says_how_to_get_one(tmp_path):
-    from git2kg.pipeline import Pipeline
+    from github2kg.pipeline import Pipeline
     p = Pipeline(_reread_cfg(tmp_path, False))
     with pytest.raises(SystemExit) as e:
         p.reread("lab/spikekit")
@@ -293,14 +293,14 @@ def test_reread_without_a_kept_snapshot_says_how_to_get_one(tmp_path):
 
 def test_keep_snapshots_flag_sets_the_store_option():
     import argparse
-    from git2kg.cli import _overrides
+    from github2kg.cli import _overrides
     assert _overrides(argparse.Namespace(keep_snapshots=True))["store"]["keep_snapshots"] is True
     assert "store" not in _overrides(argparse.Namespace(keep_snapshots=False))
 
 
 def _host_pipeline(tmp_path, monkeypatch, keep):
     """A host-mode pipeline whose GitHub client and harvest return the fixture snapshot."""
-    import git2kg.pipeline as pl
+    import github2kg.pipeline as pl
     cfg = config.load(None, {"store": {"dir": str(tmp_path / "kg"), "keep_snapshots": keep},
                              "llm": {"provider": "host"}, "mapping": {"ols": False}})
     p = pl.Pipeline(cfg)
@@ -313,7 +313,7 @@ def _host_pipeline(tmp_path, monkeypatch, keep):
         current["s"] = s
         return s
 
-    from git2kg.github import GitHub
+    from github2kg.github import GitHub
 
     def no_network(*a, **k):
         raise AssertionError("host-mode tests must not call GitHub")
@@ -340,7 +340,7 @@ def test_host_mode_keeps_the_snapshot_through_ingest_for_a_later_reread(tmp_path
     assert p.process("lab/spikekit", explicit=True, force=True)["status"] == "pending_host"
     _write_reading(p, "model-A")
 
-    p2 = Pipeline_without_keep(tmp_path)                      # a later `git2kg ingest`, no flag
+    p2 = Pipeline_without_keep(tmp_path)                      # a later `github2kg ingest`, no flag
     out = p2.ingest_host("lab/spikekit", str(p2.store.host_dir("lab/spikekit") / "reading.json"), "x", explicit=None)
     assert out["status"] == "in_kg"
     assert (p2.store.snapshot_dir(s.full_name, s.head_sha) / "snapshot.json").exists()
@@ -351,7 +351,7 @@ def test_host_mode_keeps_the_snapshot_through_ingest_for_a_later_reread(tmp_path
 
 
 def Pipeline_without_keep(tmp_path):
-    from git2kg.pipeline import Pipeline
+    from github2kg.pipeline import Pipeline
     return Pipeline(config.load(None, {"store": {"dir": str(tmp_path / "kg"), "keep_snapshots": False},
                                        "llm": {"provider": "none"}, "mapping": {"ols": False}}))
 
@@ -422,7 +422,7 @@ def test_reread_refuses_while_a_newer_commit_waits_for_a_host_reading(tmp_path, 
         p2.reread("lab/spikekit")
     msg = str(e.value)
     assert "waiting for a host reading" in msg
-    assert "git2kg ingest lab/spikekit" in msg and "git2kg add lab/spikekit --force" in msg
+    assert "github2kg ingest lab/spikekit" in msg and "github2kg add lab/spikekit --force" in msg
     assert "delete" not in msg
     assert (d / "reading.json").exists()
     st = p2.store.known("lab/spikekit")

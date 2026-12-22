@@ -12,7 +12,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from git2kg import __version__
+from github2kg import __version__
 
 OLS = "https://www.ebi.ac.uk/ols4/api/search"
 # BKR scope dimension -> ontologies (structsense concept_routing / label_routing)
@@ -31,7 +31,7 @@ def _search(label: str, ontologies: list[str], timeout: int) -> list[dict]:
     q = urlencode({"q": label, "ontology": ",".join(ontologies), "exact": "true", "rows": 10,
                    "fieldList": "iri,label,obo_id,ontology_name,synonym,is_obsolete"})
     try:
-        with urlopen(Request(f"{OLS}?{q}", headers={"User-Agent": f"git2kg/{__version__}"}), timeout=timeout) as r:
+        with urlopen(Request(f"{OLS}?{q}", headers={"User-Agent": f"github2kg/{__version__}"}), timeout=timeout) as r:
             return (json.loads(r.read()).get("response") or {}).get("docs") or []
     except (HTTPError, URLError, ValueError, TimeoutError):
         return []

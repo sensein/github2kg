@@ -1,12 +1,13 @@
 """Configuration: built-in defaults, overridden by a TOML file, overridden by the CLI.
 
-Look-up order for the file: --config PATH, $GIT2KG_CONFIG, ./git2kg.toml. Every key is
-optional; see git2kg.example.toml for the full list with comments.
+Look-up order for the file: --config PATH, $GITHUB2KG_CONFIG, ./github2kg.toml. Every key is
+optional; see github2kg.example.toml for the full list with comments.
 """
 from __future__ import annotations
 
 import copy
 import os
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -96,7 +97,7 @@ def _merge(base: dict, over: dict) -> dict:
 
 def load(path: str | os.PathLike | None = None, overrides: dict | None = None) -> dict:
     cfg = copy.deepcopy(DEFAULTS)
-    candidates = [path, os.environ.get("GIT2KG_CONFIG"), "git2kg.toml"]
+    candidates = [path, os.environ.get("GITHUB2KG_CONFIG"), "github2kg.toml"]
     for c in candidates:
         if c and Path(c).is_file():
             with open(c, "rb") as fh:
@@ -105,6 +106,11 @@ def load(path: str | os.PathLike | None = None, overrides: dict | None = None) -
             break
         if c and c == path:
             raise FileNotFoundError(f"config file not found: {c}")
+    if "_config_file" not in cfg:       # names from before the rename to github2kg
+        if os.environ.get("GIT2KG_CONFIG"):
+            print("warning: GIT2KG_CONFIG is ignored; it is now GITHUB2KG_CONFIG", file=sys.stderr)
+        if Path("git2kg.toml").is_file():
+            print("warning: ./git2kg.toml is ignored; rename it to github2kg.toml", file=sys.stderr)
     if overrides:
         cfg = _merge(cfg, overrides)
     return cfg

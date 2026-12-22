@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "git2kg"
+name = "github2kg"
 version = "0.1.0"
 description = "Scan GitHub for neuroscience research code and keep a provenance-rich BrainKB Resource Ontology knowledge graph (Turtle)"
 readme = "README.md"
@@ -17,10 +17,10 @@ all = ["anthropic>=2.0", "pyshacl>=0.26", "jsonschema>=4.20"]
 dev = ["pytest>=8", "pyshacl>=0.26", "jsonschema>=4.20"]
 
 [project.scripts]
-git2kg = "git2kg.cli:main"
+github2kg = "github2kg.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["git2kg*"]
+include = ["github2kg*"]
 
 [tool.setuptools.package-data]
-git2kg = ["schema/*"]
+github2kg = ["schema/*"]

@@ -2,9 +2,9 @@
 
 The BKR part is produced by structsense's converter (vendor/bkr_convert.py, unchanged
 logic), so a repository record is shaped exactly like a resource record structsense
-extracts from a paper. git2kg then adds, for the same resource:
+extracts from a paper. github2kg then adds, for the same resource:
 
-* harvest provenance: a prov:Activity (git2kg harvest) that used the GitHub API
+* harvest provenance: a prov:Activity (github2kg harvest) that used the GitHub API
   responses (each a prov:Entity with its URL and retrieval time) and generated the
   snapshot text (ner:DocumentVersion, sha256, media type), pinned to the commit;
 * the domain classification (g2k:DomainClassification) with its method, model agent,
@@ -28,11 +28,11 @@ from typing import Optional
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SKOS, XSD
 
-from git2kg import __version__
-from git2kg.config import SCHEMA_DIR
-from git2kg.domains import DOMAIN_NS, NEURO_SUBDOMAINS, PRIMARY_DOMAINS
-from git2kg.llm.reading import ENTITY_LABELS
-from git2kg.vendor import bkr_convert
+from github2kg import __version__
+from github2kg.config import SCHEMA_DIR
+from github2kg.domains import DOMAIN_NS, NEURO_SUBDOMAINS, PRIMARY_DOMAINS
+from github2kg.llm.reading import ENTITY_LABELS
+from github2kg.vendor import bkr_convert
 
 BKR = Namespace("https://brainkb.org/resource/")
 NER = Namespace("https://brainkb.org/ner/")
@@ -42,6 +42,8 @@ DCAT = Namespace("http://www.w3.org/ns/dcat#")
 ADMS = Namespace("http://www.w3.org/ns/adms#")
 SOSA = Namespace("http://www.w3.org/ns/sosa/")
 NIDM = Namespace("http://purl.org/nidash/nidm#")
+# The package was renamed from git2kg to github2kg. The namespace, agent IRIs and labels written
+# into graphs keep the old name, so existing stores and queries still join with new output.
 G2K = Namespace("https://brainkb.org/git2kg/")
 DOM = Namespace(DOMAIN_NS)
 
@@ -646,4 +648,4 @@ def observation_graph(cfg: dict, full_name: str, name: str, repo: dict, head: di
 
 
 def extension_ontology_path() -> Path:
-    return SCHEMA_DIR / "git2kg_extension.ttl"
+    return SCHEMA_DIR / "github2kg_extension.ttl"

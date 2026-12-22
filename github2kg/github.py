@@ -17,7 +17,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-from git2kg import __version__
+from github2kg import __version__
 
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
@@ -117,7 +117,7 @@ class GitHub:
 
     # ------------------------------------------------------------------ http
     def _request(self, url: str, accept: str = "application/vnd.github+json", raw: bool = False) -> Any:
-        headers = {"Accept": accept, "User-Agent": f"git2kg/{__version__}",
+        headers = {"Accept": accept, "User-Agent": f"github2kg/{__version__}",
                    "X-GitHub-Api-Version": "2022-11-28"}
         if self.token and url.startswith(API):
             headers["Authorization"] = f"Bearer {self.token}"

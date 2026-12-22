@@ -14,8 +14,8 @@ from typing import Any, Optional
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from git2kg import __version__
-from git2kg.github import now_iso
+from github2kg import __version__
+from github2kg.github import now_iso
 
 DEFAULT_MODELS = {
     "ollama": "llama3.1:8b",
@@ -33,14 +33,14 @@ class LLMError(Exception):
 
 
 class HostModeRequired(Exception):
-    """provider=host: the calling agent (e.g. Claude Code with the git2kg skill) reads
-    the prepared bundle and writes the reading JSON; see `git2kg prepare` / `ingest`."""
+    """provider=host: the calling agent (e.g. Claude Code with the github2kg skill) reads
+    the prepared bundle and writes the reading JSON; see `github2kg prepare` / `ingest`."""
 
 
 def _post_json(url: str, body: dict, headers: dict, timeout: int) -> dict:
     data = json.dumps(body).encode("utf-8")
     req = Request(url, data=data, headers={"Content-Type": "application/json",
-                                           "User-Agent": f"git2kg/{__version__}", **headers})
+                                           "User-Agent": f"github2kg/{__version__}", **headers})
     try:
         with urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
@@ -55,7 +55,7 @@ def _post_json(url: str, body: dict, headers: dict, timeout: int) -> dict:
 
 def _get_json(url: str, timeout: int) -> Any:
     try:
-        with urlopen(Request(url, headers={"User-Agent": f"git2kg/{__version__}"}), timeout=timeout) as r:
+        with urlopen(Request(url, headers={"User-Agent": f"github2kg/{__version__}"}), timeout=timeout) as r:
             return json.loads(r.read())
     except (HTTPError, URLError, ValueError, OSError):
         return None
@@ -188,7 +188,7 @@ class Anthropic(Provider):
         try:
             import anthropic
         except ImportError:
-            raise LLMError("provider=anthropic needs the SDK: pip install 'git2kg[anthropic]'") from None
+            raise LLMError("provider=anthropic needs the SDK: pip install 'github2kg[anthropic]'") from None
         at = now_iso()
         client = anthropic.Anthropic(base_url=self.cfg.get("base_url") or None, timeout=self.timeout)
         params = dict(model=self.model, max_tokens=16000, system=system,

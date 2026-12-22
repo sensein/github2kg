@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""VENDORED INTO git2kg from structsense (scripts/resource_activity.py, structsense 0.12.0,
-commit 15a52a40, 2026-11-04). Only change: the software agent is git2kg (name + version).
+"""VENDORED INTO github2kg from structsense (scripts/resource_activity.py, structsense 0.12.0,
+commit 15a52a40, 2026-11-04). Only change: the software agent is git2kg, now github2kg (name + version).
 
 Activity status of resources: is the code or ontology still maintained, is the data released?
 
@@ -91,9 +91,9 @@ KB = "https://brainkb.org/kb/"
 
 
 def skill_version() -> str:
-    """git2kg's version (the agent that runs the check)."""
+    """github2kg's version (the agent that runs the check)."""
     try:
-        from git2kg import __version__
+        from github2kg import __version__
         return __version__
     except Exception:  # pragma: no cover
         return "unknown"

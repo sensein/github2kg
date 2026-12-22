@@ -2,7 +2,7 @@
 __pycache__/
 *.egg-info/
 kg_store/
-git2kg.toml
+github2kg.toml
 .pytest_cache/
 .claude/settings.local.json
 kg.ttl

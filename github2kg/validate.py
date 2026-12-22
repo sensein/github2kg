@@ -14,7 +14,7 @@ from pathlib import Path
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF
 
-from git2kg.config import SCHEMA_DIR
+from github2kg.config import SCHEMA_DIR
 
 SH = Namespace("http://www.w3.org/ns/shacl#")
 BKR = Namespace("https://brainkb.org/resource/")
@@ -34,11 +34,11 @@ def validate(ttl: str | Path) -> dict:
     try:
         from pyshacl import validate as shacl
     except ImportError:
-        raise SystemExit("validation needs pyshacl: pip install 'git2kg[validate]'")
+        raise SystemExit("validation needs pyshacl: pip install 'github2kg[validate]'")
     data = Graph().parse(ttl, format="turtle")
     onto = Graph()
     onto.parse(SCHEMA_DIR / "brainkb_resource_ontology.owl", format="xml")
-    onto.parse(SCHEMA_DIR / "git2kg_extension.ttl", format="turtle")
+    onto.parse(SCHEMA_DIR / "github2kg_extension.ttl", format="turtle")
     shapes = Graph().parse(SCHEMA_DIR / "brainkb_resource_shapes.ttl", format="turtle")
     _, results, _ = shacl(data, shacl_graph=shapes, ont_graph=onto, inference="none",
                           advanced=True, allow_warnings=True)

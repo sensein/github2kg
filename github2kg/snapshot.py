@@ -14,8 +14,8 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Optional
 
-from git2kg import code_scan, deps as deps_mod
-from git2kg.github import GitHub, GitHubError, now_iso
+from github2kg import code_scan, deps as deps_mod
+from github2kg.github import GitHub, GitHubError, now_iso
 
 
 @dataclass

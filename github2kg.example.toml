@@ -1,8 +1,8 @@
-# git2kg configuration. Copy to git2kg.toml (or pass --config). Every key is optional.
+# github2kg configuration. Copy to github2kg.toml (or pass --config). Every key is optional.
 
 [store]
 dir = "kg_store"
-keep_snapshots = false                     # true (or --keep-snapshots): keep the text each repo was read from, for `git2kg reread`
+keep_snapshots = false                     # true (or --keep-snapshots): keep the text each repo was read from, for `github2kg reread`
 
 [kg]
 instance_base = "https://brainkb.org/kb/"   # same base as structsense: shared nodes join

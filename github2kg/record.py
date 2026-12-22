@@ -16,9 +16,9 @@ import unicodedata
 from difflib import SequenceMatcher
 from typing import Optional
 
-from git2kg import __version__, snapshot as snap_mod
-from git2kg.config import SCHEMA_DIR
-from git2kg.llm.reading import ENTITY_LABELS, EXTRACTED_TYPES, READING_SCHEMA
+from github2kg import __version__, snapshot as snap_mod
+from github2kg.config import SCHEMA_DIR
+from github2kg.llm.reading import ENTITY_LABELS, EXTRACTED_TYPES, READING_SCHEMA
 
 # entity label -> scope dimension of the BKR record (structsense concept_routing)
 LABEL_TO_DIMENSION = {
