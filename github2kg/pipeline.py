@@ -11,14 +11,14 @@ from typing import Iterable, Optional
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF
 
-from git2kg import config as config_mod, kg, ols, record as record_mod
-from git2kg.domains import heuristic_classification
-from git2kg.github import GitHub, GitHubError, now_iso
-from git2kg.llm import HostModeRequired, LLMError, get_provider, read_with_retries
-from git2kg.llm.reading import PROMPT_VERSION, READING_SCHEMA, SYSTEM_PROMPT, USER_TEMPLATE
-from git2kg.snapshot import RepoSnapshot, harvest
-from git2kg.store import Store, atomic_write
-from git2kg.vendor import resource_activity as ra
+from github2kg import config as config_mod, kg, ols, record as record_mod
+from github2kg.domains import heuristic_classification
+from github2kg.github import GitHub, GitHubError, now_iso
+from github2kg.llm import HostModeRequired, LLMError, get_provider, read_with_retries
+from github2kg.llm.reading import PROMPT_VERSION, READING_SCHEMA, SYSTEM_PROMPT, USER_TEMPLATE
+from github2kg.snapshot import RepoSnapshot, harvest
+from github2kg.store import Store, atomic_write
+from github2kg.vendor import resource_activity as ra
 
 
 def log(msg: str):
@@ -147,14 +147,14 @@ class Pipeline:
             # heuristics and overwrite the agent's reading in the graph
             raise SystemExit("reread needs an LLM provider: pass --provider ollama, openai or anthropic "
                              "(or none for keyword heuristics). To read the repository yourself again, "
-                             f"`git2kg prepare {full_name}` harvests it and writes a new bundle.")
+                             f"`github2kg prepare {full_name}` harvests it and writes a new bundle.")
         st = self.store.known(full_name) or {}
         pending = st.get("pending_sha") if st.get("status") == "pending_host" else None
         if pending and (sha or st.get("head_sha") or pending) != pending:
             raise SystemExit(f"{full_name} has commit {pending[:12]} waiting for a host reading "
-                             f"(see `git2kg pending`): rereading the older commit would discard it. "
-                             f"Write that reading and run `git2kg ingest {full_name}`, or run "
-                             f"`git2kg add {full_name} --force --provider <provider>` to harvest and read "
+                             f"(see `github2kg pending`): rereading the older commit would discard it. "
+                             f"Write that reading and run `github2kg ingest {full_name}`, or run "
+                             f"`github2kg add {full_name} --force --provider <provider>` to harvest and read "
                              f"the latest commit instead.")
         sha = sha or st.get("head_sha") or st.get("pending_sha")
         if not sha:
@@ -164,7 +164,7 @@ class Pipeline:
         if not sha or not (self.store.snapshot_dir(full_name, sha) / "snapshot.json").exists():
             raise SystemExit(f"no stored snapshot of {full_name}: snapshots are kept only with --keep-snapshots "
                              f"(store.keep_snapshots = true) when the repository is harvested. Use "
-                             f"`git2kg add {full_name} --force --keep-snapshots` to harvest and read it again "
+                             f"`github2kg add {full_name} --force --keep-snapshots` to harvest and read it again "
                              f"and keep the snapshot for later rereads")
         s = self.store.load_snapshot(full_name, sha)
         heur = heuristic_classification(s.source_text)
@@ -297,7 +297,7 @@ class Pipeline:
         (d / "INSTRUCTIONS.md").write_text(
             "Read system_prompt.md and user_prompt.md. Write reading.json that validates against "
             "reading.schema.json (quotes copied verbatim from the source text). Then run:\n\n"
-            f"    git2kg ingest {s.full_name} --reading {d / 'reading.json'} --reader-model <your model id>\n")
+            f"    github2kg ingest {s.full_name} --reading {d / 'reading.json'} --reader-model <your model id>\n")
         return d
 
     def pending_bundles(self) -> list:
@@ -316,12 +316,12 @@ class Pipeline:
         res = self._check_reading(full_name, reading_path)
         if record_as:
             import hashlib
-            from git2kg import __version__
+            from github2kg import __version__
             try:
                 rsha = hashlib.sha256(open(reading_path, "rb").read()).hexdigest()
             except OSError:
                 rsha = ""
-            entry = {"checked_at": now_iso(), "checker": f"git2kg {__version__}", "reader": record_as,
+            entry = {"checked_at": now_iso(), "checker": f"github2kg {__version__}", "reader": record_as,
                      "ok": res["ok"], "schema_errors": len(res["schema_errors"]),
                      "ungrounded": len(res["ungrounded"]), "reading_sha256": rsha}
             with open(self.store.host_dir(full_name) / "reading.checks.jsonl", "a") as f:
@@ -367,7 +367,7 @@ class Pipeline:
             raise SystemExit("reading does not validate: " + "; ".join(errs))
         user = USER_TEMPLATE.format(sha=s.head_sha, text=s.source_text)
         import hashlib, os
-        from git2kg import __version__
+        from github2kg import __version__
         # who read it and when (written by the orchestrator next to the reading), and every check
         rmeta = {}
         if (d / "reading.meta.json").exists():
@@ -378,7 +378,7 @@ class Pipeline:
         if (d / "reading.checks.jsonl").exists():
             checks = [json.loads(l) for l in (d / "reading.checks.jsonl").read_text().splitlines() if l.strip()]
         final = self._check_reading(full_name, reading_path)          # the ingest gate itself
-        checks.append({"checked_at": now_iso(), "checker": f"git2kg {__version__}", "reader": "ingest gate",
+        checks.append({"checked_at": now_iso(), "checker": f"github2kg {__version__}", "reader": "ingest gate",
                        "ok": final["ok"], "schema_errors": len(final["schema_errors"]),
                        "ungrounded": len(final["ungrounded"]),
                        "reading_sha256": hashlib.sha256(open(reading_path, "rb").read()).hexdigest()})

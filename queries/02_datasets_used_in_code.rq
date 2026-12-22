@@ -1,6 +1,6 @@
 # Datasets each repository's code uses, with the code line and permalink that show it.
 PREFIX bkr:  <https://brainkb.org/resource/>
-PREFIX g2k:  <https://brainkb.org/git2kg/>
+PREFIX g2k:  <https://brainkb.org/github2kg/>
 PREFIX ner:  <https://brainkb.org/ner/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>

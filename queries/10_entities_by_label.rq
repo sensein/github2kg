@@ -1,6 +1,6 @@
 # LLM-classified entities (Named Entity Ontology classes) across repositories, e.g. species.
 PREFIX ner:  <https://brainkb.org/ner/>
-PREFIX g2k:  <https://brainkb.org/git2kg/>
+PREFIX g2k:  <https://brainkb.org/github2kg/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?class ?entity (COUNT(DISTINCT ?r) AS ?repos) WHERE {
   ?r g2k:hasEntity ?e . ?e a ?class ; rdfs:label ?entity .

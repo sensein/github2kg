@@ -2,13 +2,13 @@
 
 The schema is deliberately small and strict (every property required, no additional
 properties) so it works as structured output on Ollama, OpenAI-compatible servers and
-Claude alike. git2kg turns a reading into a BKR extraction record (schema/
+Claude alike. github2kg turns a reading into a BKR extraction record (schema/
 bkr-resource-extraction.schema.json) itself; identifiers, versions, licence, URLs,
 owners, dependencies and code-level dataset use never come from the LLM.
 """
 from __future__ import annotations
 
-from git2kg.domains import NEURO_SUBDOMAINS, PRIMARY_DOMAINS
+from github2kg.domains import NEURO_SUBDOMAINS, PRIMARY_DOMAINS
 
 EXTRACTED_TYPES = ["tool", "software_library", "pipeline", "workflow", "model", "dataset",
                    "notebook", "schema", "ontology", "service", "protocol", "benchmark",
@@ -71,7 +71,7 @@ READING_SCHEMA = _obj({
                                                    "species", "tasks", "description"]}),
 })
 
-PROMPT_VERSION = "git2kg-reading-1"
+PROMPT_VERSION = "github2kg-reading-1"
 
 SYSTEM_PROMPT = f"""You read the documentation of one source-code repository and return a JSON
 object that follows the given schema exactly. You are an information extractor for a

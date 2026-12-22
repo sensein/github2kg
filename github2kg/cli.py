@@ -1,18 +1,18 @@
-"""git2kg command line.
+"""github2kg command line.
 
-    git2kg scan                         search GitHub with the configured queries, add neuroscience repos
-    git2kg scan --query "topic:nwb" --owner AllenInstitute
-    git2kg add owner/repo [owner/repo ...]   add specific repositories (no prefilter)
-    git2kg refresh                      re-extract changed repos + activity check all; rebuild kg.ttl
-    git2kg watch --interval 24h         refresh forever (or use cron with `refresh`)
-    git2kg activity                     activity check only
-    git2kg reread owner/repo            re-read the stored snapshot (e.g. with another --model)
-    git2kg prepare owner/repo           provider=host: write a reading bundle for the calling agent
-    git2kg ingest owner/repo --reading reading.json --reader-model <id>
-    git2kg validate [kg.ttl]            SHACL gate (BKR shapes)
-    git2kg query queries/06_star_history.rq   SPARQL over kg.ttl (--history: kg.trig)
-    git2kg status                       what is tracked, by domain and activity status
-    git2kg check-llm                    one tiny call to the configured provider
+    github2kg scan                         search GitHub with the configured queries, add neuroscience repos
+    github2kg scan --query "topic:nwb" --owner AllenInstitute
+    github2kg add owner/repo [owner/repo ...]   add specific repositories (no prefilter)
+    github2kg refresh                      re-extract changed repos + activity check all; rebuild kg.ttl
+    github2kg watch --interval 24h         refresh forever (or use cron with `refresh`)
+    github2kg activity                     activity check only
+    github2kg reread owner/repo            re-read the stored snapshot (e.g. with another --model)
+    github2kg prepare owner/repo           provider=host: write a reading bundle for the calling agent
+    github2kg ingest owner/repo --reading reading.json --reader-model <id>
+    github2kg validate [kg.ttl]            SHACL gate (BKR shapes)
+    github2kg query queries/06_star_history.rq   SPARQL over kg.ttl (--history: kg.trig)
+    github2kg status                       what is tracked, by domain and activity status
+    github2kg check-llm                    one tiny call to the configured provider
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ import json
 import sys
 from collections import Counter
 
-from git2kg import __version__, config as config_mod
+from github2kg import __version__, config as config_mod
 
 
 def _overrides(a) -> dict:
@@ -65,10 +65,10 @@ def _stamped_ok(d) -> bool:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="git2kg", description="GitHub research code -> BKR knowledge graph (Turtle)")
-    ap.add_argument("--version", action="version", version=f"git2kg {__version__}")
+    ap = argparse.ArgumentParser(prog="github2kg", description="GitHub research code -> BKR knowledge graph (Turtle)")
+    ap.add_argument("--version", action="version", version=f"github2kg {__version__}")
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--config", help="TOML config (default: $GIT2KG_CONFIG or ./git2kg.toml)")
+    common.add_argument("--config", help="TOML config (default: $GITHUB2KG_CONFIG or ./github2kg.toml)")
     common.add_argument("--store", help="store directory (default: kg_store)")
     common.add_argument("--provider", help="ollama | openai | anthropic | host | none")
     common.add_argument("--model")
@@ -133,7 +133,7 @@ def main(argv=None) -> int:
     sub.add_parser("rebuild", parents=[common], help="rebuild kg.ttl from the per-repository graphs")
 
     args = ap.parse_args(argv)
-    from git2kg.github import parse_repo
+    from github2kg.github import parse_repo
     try:  # any GitHub link or owner/repo -> owner/repo
         if getattr(args, "repos", None):
             args.repos = [parse_repo(x) for x in args.repos]
@@ -143,10 +143,10 @@ def main(argv=None) -> int:
         ap.error(str(e))
     cfg = config_mod.load(args.config, _overrides(args))
 
-    from git2kg.pipeline import Pipeline, log, watch
+    from github2kg.pipeline import Pipeline, log, watch
 
     if args.cmd == "validate":
-        from git2kg import validate
+        from github2kg import validate
         from pathlib import Path
         return validate.main(args.ttl or str(Path(cfg["store"]["dir"]) / "kg.ttl"))
 
@@ -257,7 +257,7 @@ def main(argv=None) -> int:
         print(p.store.rebuild_kg())
         return 0
     elif args.cmd == "check-llm":
-        from git2kg.llm import LLMError
+        from github2kg.llm import LLMError
         schema = {"type": "object", "properties": {"ok": {"type": "boolean"}, "word": {"type": "string"}},
                   "required": ["ok", "word"], "additionalProperties": False}
         try:

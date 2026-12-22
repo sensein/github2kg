@@ -2,9 +2,9 @@
 
 The BKR part is produced by structsense's converter (vendor/bkr_convert.py, unchanged
 logic), so a repository record is shaped exactly like a resource record structsense
-extracts from a paper. git2kg then adds, for the same resource:
+extracts from a paper. github2kg then adds, for the same resource:
 
-* harvest provenance: a prov:Activity (git2kg harvest) that used the GitHub API
+* harvest provenance: a prov:Activity (github2kg harvest) that used the GitHub API
   responses (each a prov:Entity with its URL and retrieval time) and generated the
   snapshot text (ner:DocumentVersion, sha256, media type), pinned to the commit;
 * the domain classification (g2k:DomainClassification) with its method, model agent,
@@ -28,11 +28,11 @@ from typing import Optional
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SKOS, XSD
 
-from git2kg import __version__
-from git2kg.config import SCHEMA_DIR
-from git2kg.domains import DOMAIN_NS, NEURO_SUBDOMAINS, PRIMARY_DOMAINS
-from git2kg.llm.reading import ENTITY_LABELS
-from git2kg.vendor import bkr_convert
+from github2kg import __version__
+from github2kg.config import SCHEMA_DIR
+from github2kg.domains import DOMAIN_NS, NEURO_SUBDOMAINS, PRIMARY_DOMAINS
+from github2kg.llm.reading import ENTITY_LABELS
+from github2kg.vendor import bkr_convert
 
 BKR = Namespace("https://brainkb.org/resource/")
 NER = Namespace("https://brainkb.org/ner/")
@@ -42,7 +42,7 @@ DCAT = Namespace("http://www.w3.org/ns/dcat#")
 ADMS = Namespace("http://www.w3.org/ns/adms#")
 SOSA = Namespace("http://www.w3.org/ns/sosa/")
 NIDM = Namespace("http://purl.org/nidash/nidm#")
-G2K = Namespace("https://brainkb.org/git2kg/")
+G2K = Namespace("https://brainkb.org/github2kg/")
 DOM = Namespace(DOMAIN_NS)
 
 _TYPE_MAP = None
@@ -99,7 +99,7 @@ def domain_scheme() -> Graph:
     bind(g)
     scheme = URIRef(DOMAIN_NS)
     g.add((scheme, RDF.type, SKOS.ConceptScheme))
-    g.add((scheme, RDFS.label, lit("git2kg research domains")))
+    g.add((scheme, RDFS.label, lit("github2kg research domains")))
     for k, label in PRIMARY_DOMAINS.items():
         c = DOM[k]
         g.add((c, RDF.type, SKOS.Concept)); g.add((c, SKOS.prefLabel, Literal(label, lang="en")))
@@ -187,11 +187,11 @@ class RepoGraphBuilder:
 
     # ------------------------------------------------------------- provenance
     def _agent(self) -> URIRef:
-        a = URIRef(f"{self.cfg['kg']['instance_base']}agent/git2kg/{__version__}")
+        a = URIRef(f"{self.cfg['kg']['instance_base']}agent/github2kg/{__version__}")
         self.add(a, RDF.type, PROV.SoftwareAgent); self.add(a, RDF.type, NER.PipelineAgent)
-        self.add(a, RDFS.label, lit(f"git2kg {__version__}")); self.add(a, NER.agentVersion, lit(__version__))
+        self.add(a, RDFS.label, lit(f"github2kg {__version__}")); self.add(a, NER.agentVersion, lit(__version__))
         self.add(a, NIDM.NIDM_0000122, lit(__version__))
-        self.add(a, RDFS.seeAlso, URIRef("https://brainkb.org/git2kg/"))
+        self.add(a, RDFS.seeAlso, URIRef("https://brainkb.org/github2kg/"))
         return a
 
     def _harvest_provenance(self):
@@ -199,13 +199,13 @@ class RepoGraphBuilder:
         agent = self._agent()
         self.agent = agent
         # the converter's pipeline agent is the same software; say so
-        pipe = self.conv.iri("agent", "git2kg")
+        pipe = self.conv.iri("agent", "github2kg")
         self.add(pipe, OWL.sameAs, agent)
 
         act = self.iri("harvest", s.full_name, s.head_sha)
         self.harvest = act
         self.add(act, RDF.type, PROV.Activity); self.add(act, RDF.type, NER.DocumentIngestionActivity)
-        self.add(act, RDFS.label, lit(f"git2kg harvest of {s.full_name} at {s.head_sha[:12]}"))
+        self.add(act, RDFS.label, lit(f"github2kg harvest of {s.full_name} at {s.head_sha[:12]}"))
         self.add(act, PROV.startedAtTime, lit(s.harvest_started_at, XSD.dateTime))
         self.add(act, PROV.endedAtTime, lit(s.harvest_ended_at, XSD.dateTime))
         self.add(act, PROV.wasAssociatedWith, agent)
@@ -233,7 +233,7 @@ class RepoGraphBuilder:
         self.add(doc, PROV.wasGeneratedBy, act)
         self.add(doc, PROV.wasDerivedFrom, commit)
         self.add(doc, DCT.source, URIRef(s.html_url))
-        self.add(doc, RDFS.comment, lit("git2kg snapshot text: GitHub metadata lines, then README, CITATION.cff and "
+        self.add(doc, RDFS.comment, lit("github2kg snapshot text: GitHub metadata lines, then README, CITATION.cff and "
                                         "codemeta.json at the commit. Every quote in this record was checked against it."))
         for w in s.warnings:
             self.add(doc, RDFS.comment, lit(f"harvest warning: {w}"))
@@ -339,7 +339,7 @@ class RepoGraphBuilder:
         if m.get("ingested_at"):
             ing = self.iri(rid, "ingest", m["ingested_at"])
             self.add(ing, RDF.type, PROV.Activity); self.add(ing, RDF.type, G2K.IngestActivity)
-            self.add(ing, RDFS.label, lit(f"git2kg ingest of {self.s.full_name} (grounding + graph build)"))
+            self.add(ing, RDFS.label, lit(f"github2kg ingest of {self.s.full_name} (grounding + graph build)"))
             self.add(ing, PROV.startedAtTime, lit(m["ingested_at"], XSD.dateTime))
             self.add(ing, PROV.wasAssociatedWith, agent)
             self.add(ing, PROV.wasInformedBy, ext)
@@ -497,7 +497,7 @@ class RepoGraphBuilder:
             self.add(rel, BKR.relatedResource, ds)
             self.add(rel, BKR.relationTypeInformation, lit(
                 f"{'loaded or referenced in source code' if in_code else 'named in documentation files'} "
-                f"(git2kg detector: {h['detector']})"))
+                f"(github2kg detector: {h['detector']})"))
             self.add(rel, G2K.usageRole, URIRef("https://brainkb.org/resource/usage-role/input_data"))
             self.add(rel, PROV.wasGeneratedBy, self.harvest)
             self.add(self.res, BKR.hasRelation, rel)
@@ -587,11 +587,11 @@ def observation_graph(cfg: dict, full_name: str, name: str, repo: dict, head: di
         return B[str(uuid.uuid5(ns, "/".join(bkr_convert.slug(p) for p in parts)))]
 
     res = resource_iri(cfg, full_name, name)
-    agent = URIRef(f"{base}agent/git2kg/{__version__}")
-    g.add((agent, RDF.type, PROV.SoftwareAgent)); g.add((agent, RDFS.label, lit(f"git2kg {__version__}")))
+    agent = URIRef(f"{base}agent/github2kg/{__version__}")
+    g.add((agent, RDF.type, PROV.SoftwareAgent)); g.add((agent, RDFS.label, lit(f"github2kg {__version__}")))
     act = iri("observation-run", full_name, observed_at)
     g.add((act, RDF.type, PROV.Activity))
-    g.add((act, RDFS.label, lit(f"git2kg observation of {full_name} at {observed_at}")))
+    g.add((act, RDFS.label, lit(f"github2kg observation of {full_name} at {observed_at}")))
     g.add((act, PROV.startedAtTime, lit(observed_at, XSD.dateTime)))
     g.add((act, PROV.endedAtTime, lit(observed_at, XSD.dateTime)))
     g.add((act, PROV.wasAssociatedWith, agent)); g.add((act, PROV.used, res))
@@ -646,4 +646,4 @@ def observation_graph(cfg: dict, full_name: str, name: str, repo: dict, head: di
 
 
 def extension_ontology_path() -> Path:
-    return SCHEMA_DIR / "git2kg_extension.ttl"
+    return SCHEMA_DIR / "github2kg_extension.ttl"

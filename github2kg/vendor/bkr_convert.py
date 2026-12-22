@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Convert BrainKB resource-extraction JSON into BKR Turtle.
 
-VENDORED INTO git2kg from structsense (scripts/bkr_convert.py, structsense 0.12.0,
-commit 15a52a40, 2026-11-04). Only change: default paths point at git2kg/schema.
+VENDORED INTO github2kg from structsense (scripts/bkr_convert.py, structsense 0.12.0,
+commit 15a52a40, 2026-11-04). Only change: default paths point at github2kg/schema.
 
 Vendored from the BrainKB Resource Ontology bundle (bkr-0.5.6,
 scripts/extraction_to_bkr.py). The ontology itself is bundled as
@@ -96,7 +96,7 @@ def term(path, value):
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-") or "x"
 
-SCHEMA_DIR = Path(__file__).resolve().parent.parent / "schema"   # git2kg: copied schemas
+SCHEMA_DIR = Path(__file__).resolve().parent.parent / "schema"   # github2kg: copied schemas
 DEFAULT_VOCAB = SCHEMA_DIR / "brainkb_resource_ontology.owl"
 DEFAULT_SCHEMA = SCHEMA_DIR / "bkr-resource-extraction.schema.json"
 

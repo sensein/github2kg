@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-DOMAIN_NS = "https://brainkb.org/git2kg/domain/"
+DOMAIN_NS = "https://brainkb.org/github2kg/domain/"
 
 PRIMARY_DOMAINS: dict[str, str] = {
     "neuroscience": "Neuroscience",

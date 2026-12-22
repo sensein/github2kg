@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from git2kg import config
+from github2kg import config
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "git2kg.example.toml"
+EXAMPLE = Path(__file__).resolve().parents[1] / "github2kg.example.toml"
 
 
 def test_example_config_reads_every_default_token_variable():
@@ -25,7 +25,7 @@ def test_example_config_picks_up_github_read_token(monkeypatch):
 def test_pipeline_hands_the_token_to_the_activity_checker(preset, monkeypatch, tmp_path):
     """The vendored activity checker reads only GITHUB_TOKEN / GH_TOKEN: a token found
     under another name must reach it, also when GITHUB_TOKEN is set but empty."""
-    from git2kg.pipeline import Pipeline
+    from github2kg.pipeline import Pipeline
     monkeypatch.delenv("GH_TOKEN", raising=False)
     if preset is None:
         monkeypatch.delenv("GITHUB_TOKEN", raising=False)
@@ -39,9 +39,22 @@ def test_pipeline_hands_the_token_to_the_activity_checker(preset, monkeypatch, t
 
 
 def test_pipeline_keeps_a_set_github_token(monkeypatch, tmp_path):
-    from git2kg.pipeline import Pipeline
+    from github2kg.pipeline import Pipeline
     monkeypatch.setenv("GITHUB_TOKEN", "main-token")
     monkeypatch.setenv("GITHUB_READ_TOKEN", "read-token")
     cfg = config.load(EXAMPLE, {"store": {"dir": str(tmp_path / "kg")}, "llm": {"provider": "none"}})
     Pipeline(cfg)
     assert os.environ["GITHUB_TOKEN"] == "main-token"
+
+
+def test_old_config_names_are_reported_not_silently_ignored(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GITHUB2KG_CONFIG", raising=False)
+    monkeypatch.setenv("GIT2KG_CONFIG", "old.toml")
+    (tmp_path / "git2kg.toml").write_text("")
+    config.load()
+    err = capsys.readouterr().err
+    assert "GITHUB2KG_CONFIG" in err and "rename it to github2kg.toml" in err
+    (tmp_path / "github2kg.toml").write_text("")
+    config.load()
+    assert capsys.readouterr().err == ""

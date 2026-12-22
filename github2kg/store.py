@@ -30,7 +30,7 @@ from typing import Optional
 from rdflib import Graph, URIRef
 from rdflib.namespace import RDF
 
-from git2kg.github import now_iso
+from github2kg.github import now_iso
 
 SOSA_OBSERVATION = URIRef("http://www.w3.org/ns/sosa/Observation")
 
@@ -104,7 +104,7 @@ class Store:
         return d
 
     def load_snapshot(self, full_name: str, sha: str):
-        from git2kg.snapshot import RepoSnapshot
+        from github2kg.snapshot import RepoSnapshot
         return RepoSnapshot.from_json(json.loads((self.snapshot_dir(full_name, sha) / "snapshot.json").read_text()))
 
     # ---------------------------------------------------------------- graphs
@@ -174,10 +174,10 @@ class Store:
         """kg.ttl (current state + full time series) and kg.trig (named graphs, history too)."""
         from rdflib import Dataset, Literal, Namespace, URIRef
         from rdflib.namespace import RDF, XSD
-        from git2kg.kg import bind, domain_scheme
+        from github2kg.kg import bind, domain_scheme
         PROV = Namespace("http://www.w3.org/ns/prov#")
-        G2K = Namespace("https://brainkb.org/git2kg/")
-        GR = "https://brainkb.org/git2kg/graph/"
+        G2K = Namespace("https://brainkb.org/github2kg/")
+        GR = "https://brainkb.org/github2kg/graph/"
         g = domain_scheme()
         bind(g)
         ds = Dataset()
@@ -222,7 +222,7 @@ class Store:
             named(GR + "activity-runs", runs, "activity_runs")
         if extra is not None:
             g += extra
-        from git2kg.kg import add_labels
+        from github2kg.kg import add_labels
         add_labels(g)
         out = self.root / "kg.ttl"
         atomic_write(out, g.serialize(format="turtle"))

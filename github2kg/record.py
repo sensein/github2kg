@@ -16,9 +16,9 @@ import unicodedata
 from difflib import SequenceMatcher
 from typing import Optional
 
-from git2kg import __version__, snapshot as snap_mod
-from git2kg.config import SCHEMA_DIR
-from git2kg.llm.reading import ENTITY_LABELS, EXTRACTED_TYPES, READING_SCHEMA
+from github2kg import __version__, snapshot as snap_mod
+from github2kg.config import SCHEMA_DIR
+from github2kg.llm.reading import ENTITY_LABELS, EXTRACTED_TYPES, READING_SCHEMA
 
 # entity label -> scope dimension of the BKR record (structsense concept_routing)
 LABEL_TO_DIMENSION = {
@@ -323,7 +323,7 @@ def build_record(s, reading: Optional[dict], meta: Optional[dict], domain: dict)
                               "identifier": f"{s.html_url}@{s.head_sha}",
                               "url": f"{s.html_url}/tree/{s.head_sha}", "version": s.head_sha}],
         "extraction": {
-            "pipeline": "git2kg", "pipeline_version": __version__,
+            "pipeline": "github2kg", "pipeline_version": __version__,
             "model_name": (meta or {}).get("model_served") or (meta or {}).get("model_requested") or None,
             "model_provider": (meta or {}).get("provider"),
             "model_version": (meta or {}).get("model_digest") or (meta or {}).get("response_id") or None,

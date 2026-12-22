@@ -1,11 +1,11 @@
-# git2kg
+# github2kg
 
 Scan GitHub for neuroscience research code and keep a knowledge graph of it in Turtle,
 in the BrainKB Resource Ontology (BKR): the same schema structsense uses for resources
-extracted from papers (copied in [git2kg/schema/](git2kg/schema/)), so repository records
+extracted from papers (copied in [github2kg/schema/](github2kg/schema/)), so repository records
 and paper records share resource, dataset and agent nodes.
 
-For each repository, git2kg:
+For each repository, github2kg:
 
 1. **Finds** it: GitHub search over neuroscience topics and keywords, an org's or user's
    repositories, or names you give.
@@ -36,27 +36,39 @@ export GITHUB_TOKEN=ghp_...     # or GH_TOKEN / GITHUB_READ_TOKEN; 5000 requests
 ## Use
 
 ```bash
-cp git2kg.example.toml git2kg.toml            # optional; every key has a default
+cp github2kg.example.toml github2kg.toml            # optional; every key has a default
 
 # local model through Ollama
-git2kg scan --provider ollama --model qwen3:14b --limit 25
+github2kg scan --provider ollama --model qwen3:14b --limit 25
 # any OpenAI-compatible server (vLLM, LM Studio, llama.cpp, OpenRouter, Groq, OpenAI)
-git2kg add MouseLand/suite2p --provider openai --base-url http://localhost:8000/v1 --model Qwen/Qwen3-14B
+github2kg add MouseLand/suite2p --provider openai --base-url http://localhost:8000/v1 --model Qwen/Qwen3-14B
 # Claude (ant auth login   # or set ANTHROPIC_API_KEY)
-git2kg add flatironinstitute/CaImAn --provider anthropic
+github2kg add flatironinstitute/CaImAn --provider anthropic
 # no LLM: metadata + keyword heuristics
-git2kg scan --provider none
+github2kg scan --provider none
 
-git2kg refresh                  # changed repos re-read, all activity-checked, observations appended
-git2kg watch --interval 24h     # or cron:  0 3 * * *  cd /path && .venv/bin/git2kg refresh
-git2kg status
-git2kg validate                 # SHACL gate with the BKR shapes
-git2kg query queries/07_weekly_commits.rq
+github2kg refresh                  # changed repos re-read, all activity-checked, observations appended
+github2kg watch --interval 24h     # or cron:  0 3 * * *  cd /path && .venv/bin/github2kg refresh
+github2kg status
+github2kg validate                 # SHACL gate with the BKR shapes
+github2kg query queries/07_weekly_commits.rq
 ```
 
 As a skill for Claude Code or another agent, see [SKILL.md](SKILL.md). With
-`--provider host`, the calling agent does the reading (`git2kg prepare`, then
-`git2kg ingest`), so no API key is needed.
+`--provider host`, the calling agent does the reading (`github2kg prepare`, then
+`github2kg ingest`), so no API key is needed.
+
+### Renamed from git2kg
+
+The package, command, config file (`github2kg.toml`) and environment variables
+(`GITHUB2KG_CONFIG`, `GITHUB2KG_PROVIDER`) were called `git2kg` / `GIT2KG_*` before. To move
+over, run `pip uninstall git2kg`, install again, and rename your `git2kg.toml`.
+
+Identifiers inside the graphs changed too: the namespace is now
+`https://brainkb.org/github2kg/` (was `https://brainkb.org/git2kg/`), and the agent IRIs and
+prompt version follow. Do not run the new version on a store made by `git2kg`: old and new
+records would not join. Start a new store, or convert the old one first if you need its
+dated history, which a new scan cannot recreate.
 
 ## Output
 
@@ -67,14 +79,14 @@ The store directory (`kg_store/` by default) is plain files you can commit:
 | `kg.ttl` | current snapshot of every repository + all activity checks + all observations |
 | `kg.trig` | the same as named graphs, plus every superseded snapshot, each annotated with commit and time |
 | `repos/<owner>__<repo>/` | `extraction.ttl`, `activity.ttl`, `observations.ttl`, `history/<sha>.ttl`, the record, reading, LLM metadata and grounding report |
-| `snapshots/<owner>__<repo>/<sha>/source.txt` | the exact text the LLM read (its sha256 is in the graph); kept only with `--keep-snapshots` (`store.keep_snapshots = true`), which `git2kg reread` needs |
+| `snapshots/<owner>__<repo>/<sha>/source.txt` | the exact text the LLM read (its sha256 is in the graph); kept only with `--keep-snapshots` (`store.keep_snapshots = true`), which `github2kg reread` needs |
 | `runs/*.json` | one report per command |
 
 ### Provenance
 
 Every statement can be traced back to its source:
 
-- The harvest is a `prov:Activity` associated with the versioned `git2kg` agent. It
+- The harvest is a `prov:Activity` associated with the versioned `github2kg` agent. It
   used each GitHub API response (URL, time, HTTP status) and generated the snapshot text
   (`ner:DocumentVersion` with sha256). The snapshot text is derived from the README and
   the commit (`ner:CodeVersion`).
@@ -106,10 +118,10 @@ See [queries/](queries/) for examples (05 to 09).
 
 ### Extending
 
-- Search queries: `[github] queries` in `git2kg.toml`.
-- Domain taxonomy and keywords: [git2kg/domains.py](git2kg/domains.py).
-- Dataset detectors: [git2kg/code_scan.py](git2kg/code_scan.py).
-- LLM prompt and reading schema: [git2kg/llm/reading.py](git2kg/llm/reading.py).
+- Search queries: `[github] queries` in `github2kg.toml`.
+- Domain taxonomy and keywords: [github2kg/domains.py](github2kg/domains.py).
+- Dataset detectors: [github2kg/code_scan.py](github2kg/code_scan.py).
+- LLM prompt and reading schema: [github2kg/llm/reading.py](github2kg/llm/reading.py).
 
 ## Tests
 

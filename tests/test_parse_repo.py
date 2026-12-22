@@ -1,7 +1,7 @@
 """parse_repo: any GitHub link or owner/repo -> owner/repo (stdlib only, offline)."""
 import pytest
 
-from git2kg.github import parse_repo
+from github2kg.github import parse_repo
 
 OK = [
     "MouseLand/suite2p",
@@ -71,7 +71,7 @@ def test_rejects(text):
 
 
 def test_cli_rejects_bad_link_before_any_work(capsys):
-    from git2kg.cli import main
+    from github2kg.cli import main
     with pytest.raises(SystemExit) as e:
         main(["add", "MouseLand/suite2p", "https://gitlab.com/MouseLand/suite2p"])
     assert e.value.code == 2
@@ -80,7 +80,7 @@ def test_cli_rejects_bad_link_before_any_work(capsys):
 
 @pytest.mark.parametrize("cmd", [["reread"], ["prepare"], ["ingest"], ["check-reading"]])
 def test_cli_normalizes_every_repo_argument(cmd, capsys):
-    from git2kg.cli import main
+    from github2kg.cli import main
     with pytest.raises(SystemExit) as e:
         main(cmd + ["https://github.com/user-attachments/assets/x"])
     assert e.value.code == 2
@@ -89,8 +89,8 @@ def test_cli_normalizes_every_repo_argument(cmd, capsys):
 
 @pytest.mark.parametrize("cmd", ["add", "prepare"])
 def test_cli_passes_normalized_names_to_the_pipeline(cmd, monkeypatch, tmp_path):
-    import git2kg.pipeline
-    from git2kg.cli import main
+    import github2kg.pipeline
+    from github2kg.cli import main
 
     seen = []
 
@@ -114,9 +114,9 @@ def test_cli_passes_normalized_names_to_the_pipeline(cmd, monkeypatch, tmp_path)
         def finalize(self, name):
             return {"report_file": "", "github_calls": 0, "repos": []}
 
-    monkeypatch.chdir(tmp_path)  # no local git2kg.toml
-    monkeypatch.delenv("GIT2KG_CONFIG", raising=False)
-    monkeypatch.setattr(git2kg.pipeline, "Pipeline", FakePipeline)
+    monkeypatch.chdir(tmp_path)  # no local github2kg.toml
+    monkeypatch.delenv("GITHUB2KG_CONFIG", raising=False)
+    monkeypatch.setattr(github2kg.pipeline, "Pipeline", FakePipeline)
     assert main([cmd, "https://github.com/MouseLand/suite2p/tree/main",
                  "git@github.com:flatironinstitute/CaImAn.git"]) == 0
     assert seen == ["MouseLand/suite2p", "flatironinstitute/CaImAn"]

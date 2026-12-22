@@ -1,4 +1,4 @@
-@prefix g2k:     <https://brainkb.org/git2kg/> .
+@prefix g2k:     <https://brainkb.org/github2kg/> .
 @prefix bkr:     <https://brainkb.org/resource/> .
 @prefix ner:     <https://brainkb.org/ner/> .
 @prefix prov:    <http://www.w3.org/ns/prov#> .
@@ -9,13 +9,13 @@
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 
-# git2kg extension of the BrainKB Resource Ontology (BKR). Only what BKR and the Named
+# github2kg extension of the BrainKB Resource Ontology (BKR). Only what BKR and the Named
 # Entity Ontology do not already say: repository harvesting, domain classification,
-# entity roles and code-level dataset use. Everything else in a git2kg graph is BKR/NER.
+# entity roles and code-level dataset use. Everything else in a github2kg graph is BKR/NER.
 
-<https://brainkb.org/git2kg/>
+<https://brainkb.org/github2kg/>
     a owl:Ontology ;
-    rdfs:label "git2kg extension of the BrainKB Resource Ontology"@en ;
+    rdfs:label "github2kg extension of the BrainKB Resource Ontology"@en ;
     owl:versionInfo "0.1.0" ;
     rdfs:seeAlso <https://brainkb.org/resource/> , <https://brainkb.org/ner/> .
 
@@ -53,7 +53,7 @@ g2k:hasEntity a owl:ObjectProperty ; rdfs:subPropertyOf dcterms:references ;
     skos:definition "A named entity (Named Entity Ontology class) that the repository's documentation mentions."@en .
 g2k:entityRole a owl:ObjectProperty ; rdfs:domain ner:EntityMention ; rdfs:range skos:Concept ;
     rdfs:label "entity role"@en ;
-    skos:note "Values under <https://brainkb.org/git2kg/entity-role/>: studied_subject, method_used, input_data, output_data, dependency, implemented_here, related, other."@en .
+    skos:note "Values under <https://brainkb.org/github2kg/entity-role/>: studied_subject, method_used, input_data, output_data, dependency, implemented_here, related, other."@en .
 
 # ---------------------------------------------------------------- datasets and dependencies
 g2k:usesDataset a owl:ObjectProperty ; rdfs:subPropertyOf bkr:mentions ;
@@ -73,7 +73,7 @@ g2k:commitDate a owl:DatatypeProperty ; rdfs:range xsd:dateTime ; rdfs:label "co
 g2k:branch a owl:DatatypeProperty ; rdfs:label "branch"@en .
 g2k:gitBlobSha a owl:DatatypeProperty ; rdfs:label "git blob SHA"@en .
 g2k:characterCount a owl:DatatypeProperty ; rdfs:range xsd:integer ; rdfs:label "character count"@en .
-g2k:storedAt a owl:DatatypeProperty ; rdfs:label "stored at (path in the git2kg store)"@en .
+g2k:storedAt a owl:DatatypeProperty ; rdfs:label "stored at (path in the github2kg store)"@en .
 g2k:httpStatus a owl:DatatypeProperty ; rdfs:range xsd:integer ; rdfs:label "HTTP status"@en .
 g2k:groundingRemoval a owl:DatatypeProperty ; rdfs:label "grounding removal"@en ;
     skos:definition "A value the LLM returned that was dropped because its quote or label is not in the snapshot text."@en .
@@ -100,9 +100,9 @@ g2k:languageFraction a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:labe
 g2k:Reading a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "LLM reading"@en ;
     skos:definition "The structured reading (reading.json) a language model or agent produced from a repository's snapshot text."@en .
 g2k:ReadingCheck a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "reading check"@en ;
-    skos:definition "A run of git2kg's schema and verbatim-grounding check over a reading, with its time, checker and result."@en .
+    skos:definition "A run of github2kg's schema and verbatim-grounding check over a reading, with its time, checker and result."@en .
 g2k:IngestActivity a owl:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "ingest"@en ;
-    skos:definition "git2kg turning a checked reading into the repository's graph (grounding filter, BKR conversion, ontology lookups)."@en .
+    skos:definition "github2kg turning a checked reading into the repository's graph (grounding filter, BKR conversion, ontology lookups)."@en .
 g2k:checkPassed a owl:DatatypeProperty ; rdfs:range xsd:boolean ; rdfs:label "check passed"@en .
 g2k:schemaErrorCount a owl:DatatypeProperty ; rdfs:range xsd:integer ; rdfs:label "schema error count"@en .
 g2k:ungroundedCount a owl:DatatypeProperty ; rdfs:range xsd:integer ; rdfs:label "ungrounded quote count"@en .

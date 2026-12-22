@@ -1,6 +1,6 @@
 # Temporal, over kg.trig: every snapshot of a repository (current and superseded) with its
 # commit and time, and how its domain classification changed between snapshots.
-PREFIX g2k:  <https://brainkb.org/git2kg/>
+PREFIX g2k:  <https://brainkb.org/github2kg/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT ?repo ?graph ?kind ?commit ?at ?domain WHERE {
   ?graph g2k:graphKind ?kind ; g2k:repositoryFullName ?repo ; g2k:commitSha ?commit .

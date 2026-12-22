@@ -1,6 +1,6 @@
 # Neuroscience repositories, their sub-domains and the classification provenance.
 PREFIX bkr:  <https://brainkb.org/resource/>
-PREFIX g2k:  <https://brainkb.org/git2kg/>
+PREFIX g2k:  <https://brainkb.org/github2kg/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 SELECT ?repo ?subdomain ?confidence ?method ?model ?at WHERE {
