@@ -14,7 +14,7 @@ from github2kg.snapshot import RepoSnapshot, compose_source_text
 
 BKR = "https://brainkb.org/resource/"
 NER = "https://brainkb.org/ner/"
-G2K = "https://brainkb.org/git2kg/"
+G2K = "https://brainkb.org/github2kg/"
 
 README = """# spikekit
 

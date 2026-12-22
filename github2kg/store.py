@@ -176,8 +176,8 @@ class Store:
         from rdflib.namespace import RDF, XSD
         from github2kg.kg import bind, domain_scheme
         PROV = Namespace("http://www.w3.org/ns/prov#")
-        G2K = Namespace("https://brainkb.org/git2kg/")
-        GR = "https://brainkb.org/git2kg/graph/"
+        G2K = Namespace("https://brainkb.org/github2kg/")
+        GR = "https://brainkb.org/github2kg/graph/"
         g = domain_scheme()
         bind(g)
         ds = Dataset()

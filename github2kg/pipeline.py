@@ -321,7 +321,7 @@ class Pipeline:
                 rsha = hashlib.sha256(open(reading_path, "rb").read()).hexdigest()
             except OSError:
                 rsha = ""
-            entry = {"checked_at": now_iso(), "checker": f"git2kg {__version__}", "reader": record_as,
+            entry = {"checked_at": now_iso(), "checker": f"github2kg {__version__}", "reader": record_as,
                      "ok": res["ok"], "schema_errors": len(res["schema_errors"]),
                      "ungrounded": len(res["ungrounded"]), "reading_sha256": rsha}
             with open(self.store.host_dir(full_name) / "reading.checks.jsonl", "a") as f:
@@ -378,7 +378,7 @@ class Pipeline:
         if (d / "reading.checks.jsonl").exists():
             checks = [json.loads(l) for l in (d / "reading.checks.jsonl").read_text().splitlines() if l.strip()]
         final = self._check_reading(full_name, reading_path)          # the ingest gate itself
-        checks.append({"checked_at": now_iso(), "checker": f"git2kg {__version__}", "reader": "ingest gate",
+        checks.append({"checked_at": now_iso(), "checker": f"github2kg {__version__}", "reader": "ingest gate",
                        "ok": final["ok"], "schema_errors": len(final["schema_errors"]),
                        "ungrounded": len(final["ungrounded"]),
                        "reading_sha256": hashlib.sha256(open(reading_path, "rb").read()).hexdigest()})

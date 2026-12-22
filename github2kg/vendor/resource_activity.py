@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """VENDORED INTO github2kg from structsense (scripts/resource_activity.py, structsense 0.12.0,
-commit 15a52a40, 2026-11-04). Only change: the software agent is git2kg, now github2kg (name + version).
+commit 15a52a40, 2026-11-04). Only change: the software agent is github2kg (name + version).
 
 Activity status of resources: is the code or ontology still maintained, is the data released?
 
@@ -785,9 +785,9 @@ def _name(g: rdflib.Graph, res: URIRef) -> str:
 def _agent(g: rdflib.Graph) -> URIRef:
     """The versioned software agent (NIDM-Results: prov:SoftwareAgent + software version)."""
     version = skill_version()
-    agent = URIRef(f"{KB}agent/git2kg-resource-activity/{version}")
+    agent = URIRef(f"{KB}agent/github2kg-resource-activity/{version}")
     g.add((agent, RDF.type, PROV.SoftwareAgent))
-    g.add((agent, RDFS.label, Literal(f"git2kg resource activity checker {version} (structsense resource_activity 0.12.0)")))
+    g.add((agent, RDFS.label, Literal(f"github2kg resource activity checker {version} (structsense resource_activity 0.12.0)")))
     g.add((agent, NIDM_SOFTWARE_VERSION, Literal(version)))
     return agent
 

@@ -1,6 +1,6 @@
 # Latest activity assessment per repository (assessments accumulate; the newest wins).
 PREFIX bkr:  <https://brainkb.org/resource/>
-PREFIX g2k:  <https://brainkb.org/git2kg/>
+PREFIX g2k:  <https://brainkb.org/github2kg/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT ?repo ?status ?last ?assessedAt ?reason WHERE {
   ?r g2k:repositoryFullName ?repo ; bkr:hasActivityAssessment ?a .

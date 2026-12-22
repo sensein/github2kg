@@ -1,11 +1,11 @@
 # Temporal: weekly commit totals (completed weeks, from GitHub's last-52-weeks statistics;
 # refreshes keep extending the series).
 PREFIX bkr:  <https://brainkb.org/resource/>
-PREFIX g2k:  <https://brainkb.org/git2kg/>
+PREFIX g2k:  <https://brainkb.org/github2kg/>
 PREFIX sosa: <http://www.w3.org/ns/sosa/>
 PREFIX time: <http://www.w3.org/2006/time#>
 SELECT ?repo ?weekStart ?commits WHERE {
-  ?o sosa:observedProperty <https://brainkb.org/git2kg/property/commits_per_week> ;
+  ?o sosa:observedProperty <https://brainkb.org/github2kg/property/commits_per_week> ;
      sosa:hasFeatureOfInterest ?r ; bkr:observationValue ?commits ;
      sosa:phenomenonTime/time:hasBeginning/time:inXSDDateTimeStamp ?weekStart .
   ?r g2k:repositoryFullName ?repo .

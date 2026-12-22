@@ -62,10 +62,13 @@ As a skill for Claude Code or another agent, see [SKILL.md](SKILL.md). With
 
 The package, command, config file (`github2kg.toml`) and environment variables
 (`GITHUB2KG_CONFIG`, `GITHUB2KG_PROVIDER`) were called `git2kg` / `GIT2KG_*` before. To move
-over, run `pip uninstall git2kg`, install again, and rename your `git2kg.toml`. Existing
-stores need no change: identifiers inside the graphs (the `https://brainkb.org/git2kg/`
-namespace, agent IRIs and labels, and the prompt version) keep the old name on purpose, so
-old and new data still join.
+over, run `pip uninstall git2kg`, install again, and rename your `git2kg.toml`.
+
+Identifiers inside the graphs changed too: the namespace is now
+`https://brainkb.org/github2kg/` (was `https://brainkb.org/git2kg/`), and the agent IRIs and
+prompt version follow. Do not run the new version on a store made by `git2kg`: old and new
+records would not join. Start a new store, or convert the old one first if you need its
+dated history, which a new scan cannot recreate.
 
 ## Output
 
@@ -83,7 +86,7 @@ The store directory (`kg_store/` by default) is plain files you can commit:
 
 Every statement can be traced back to its source:
 
-- The harvest is a `prov:Activity` associated with the versioned `git2kg` agent. It
+- The harvest is a `prov:Activity` associated with the versioned `github2kg` agent. It
   used each GitHub API response (URL, time, HTTP status) and generated the snapshot text
   (`ner:DocumentVersion` with sha256). The snapshot text is derived from the README and
   the commit (`ner:CodeVersion`).

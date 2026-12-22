@@ -1,6 +1,6 @@
 # Which datasets are used by more than one repository (the dataset node is shared).
 PREFIX bkr: <https://brainkb.org/resource/>
-PREFIX g2k: <https://brainkb.org/git2kg/>
+PREFIX g2k: <https://brainkb.org/github2kg/>
 SELECT ?dataset (COUNT(DISTINCT ?r) AS ?repos) (GROUP_CONCAT(DISTINCT ?repo; separator=", ") AS ?which) WHERE {
   ?r g2k:usesDataset ?d ; g2k:repositoryFullName ?repo .
   ?d bkr:resourceName ?dataset .

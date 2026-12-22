@@ -71,7 +71,7 @@ READING_SCHEMA = _obj({
                                                    "species", "tasks", "description"]}),
 })
 
-PROMPT_VERSION = "git2kg-reading-1"
+PROMPT_VERSION = "github2kg-reading-1"
 
 SYSTEM_PROMPT = f"""You read the documentation of one source-code repository and return a JSON
 object that follows the given schema exactly. You are an information extractor for a

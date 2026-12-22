@@ -1,6 +1,6 @@
 # Temporal: every activity status a repository has had, in order (e.g. active -> stale -> archived).
 PREFIX bkr:  <https://brainkb.org/resource/>
-PREFIX g2k:  <https://brainkb.org/git2kg/>
+PREFIX g2k:  <https://brainkb.org/github2kg/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT ?repo ?assessedAt ?status ?last WHERE {
   ?r g2k:repositoryFullName ?repo ; bkr:hasActivityAssessment ?a .
